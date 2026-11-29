@@ -4,6 +4,65 @@ Dated progress log with photos. Newest entries at the top.
 
 ---
 
+## 30/11/2026 — SLIDES COMPLETE + HANDOFF BRIEF COMPILED
+
+**Presentation slides finalised** — 8-slide defence deck complete
+(`Lee_Yvette_25034155_Slides.ppt`). All pre-viva deliverables now done:
+report (25 Nov) + slides (30 Nov) + demo videos (28–29 Nov).
+
+Full GitHub documentation brief compiled for README creation: project
+identity, hardware table, software architecture, demo video evidence,
+debugging history, pending commits, known limitations/future work.
+Status: report submitted 25 Nov; project defence **2 Dec 2026**.
+
+**Robot photos added to README** — four hardware shots (25 Nov session):
+front dual-ultrasonic view, side wiring/sensor pods, underside TT motors +
+LM393 encoder discs, top view of Pi 5 + L298N + power modules.
+
+---
+
+## 28–29/11/2026 — DEMO VIDEO EVIDENCE RECORDED
+
+Three end-to-end demos recorded, dual POV (dashboard + real-life):
+
+| Test | Dashboard POV | Real-life POV |
+|------|---------------|---------------|
+| Ultrasonic obstacle stop (cardboard box) | https://youtu.be/XHkHF5v-2wc | https://youtu.be/-JXfTU7jOtc |
+| Manual control + plant scan | https://youtu.be/tSp8ncJ1XFc | https://youtu.be/VKS7jtWA2Ts |
+| 1-waypoint autonomous mission + plant scan | https://youtu.be/Mr4ZZyHnhVE | https://youtu.be/NUCjJyEKzwE |
+
+These cover the full viva demo story: safety stop, teleop + AI scan,
+and autonomous mission.
+
+---
+
+## 27/11/2026 — ULTRASONIC TIMER OVERRUN FIXED (Root Cause #6)
+
+**Symptom:** Ultrasonic callback exceeded its 0.1 s timer → node never
+idled, ~82% CPU, stale emergency stops.
+
+**Fix:** Rolling-median redesign + 0.02 s echo timeout.
+**Result:** CPU down to ~31%. Stale e-stop risk eliminated.
+
+---
+
+### Additional Findings (27–30 Nov)
+
+**IMU I²C dropout (debugging history #7):**
+- BNO055 dies mid-session with `OSError 121`; node does not recover
+- **Pending fix:** retry/re-init logic in `imu_node.py`
+
+**Ultrasonic config updated:**
+- Report said 25 cm threshold; current config is **30 cm**
+- Trigger: 2 consecutive close readings; release: ~10 clear readings (~1 s)
+
+**Camera settings changed:** 640×480 @ 15 fps MJPEG (was 1080p @ 30 fps)
+
+**Dashboard:** shutdown button added.
+
+
+---
+
 ## 25/11/2026 — REPORT SUBMITTED + MOTOR BRUSH ROOT CAUSE + CAMERA LAG DIAGNOSED
 
 ### Final Report Submitted ✅
