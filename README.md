@@ -47,6 +47,26 @@ verified. Camera multi-viewer lag diagnosed — per-client `generate_frames()`
 race on `camera.read()`; source healthy at 21 fps. Fix designed (single
 capture thread). Emergency-stop hold re-verified live.
 
+**UPDATE (27 Nov 2026):** Ultrasonic timer overrun fixed — rolling-median
+redesign + 0.02 s echo timeout cut CPU from ~82% to ~31%. Threshold updated
+to 30 cm (2 consecutive close to trigger, ~10 clear to release). Camera
+reduced to 640×480 @ 15 fps. Dashboard shutdown button added.
+
+**UPDATE (28–29 Nov 2026):** Demo video evidence recorded — three end-to-end
+demos, dual POV (dashboard + real-life): ultrasonic obstacle stop, manual
+control + plant scan, 1-waypoint autonomous mission + plant scan.
+
+---
+
+## Robot Photos
+
+| | |
+|---|---|
+| ![Front view — dual ultrasonic sensors (HC-SR04) in 3D-printed mounts, webcam on riser](https://github.com/user-attachments/assets/cf223609-d9b5-4f9b-943d-5c1b165eca53) | ![Side view — breadboard wiring, Pi 5 on standoffs, dual ultrasonic pods](https://github.com/user-attachments/assets/aa858476-b671-4ba7-ac85-174ed969046e) |
+| *Front: dual HC-SR04 ultrasonic sensors (yellow/green mounts), USB webcam on elevated riser* | *Side: full wiring loom, Pi 5 GPIO headers, sensor pods at bumper height* |
+| ![Underside — 4WD TT motors, yellow wheels, LM393 encoder discs](https://github.com/user-attachments/assets/af192b4a-c6f2-4a61-832b-2365e25afbe6) | ![Top view — Raspberry Pi 5, L298N driver, buck converter, I2C modules](https://github.com/user-attachments/assets/9e8cccec-46a0-4d88-b288-747bbdf0d812) |
+| *Underside: 4× TT motors with 20-slot encoder discs + LM393 speed sensors* | *Top: Pi 5 (Ethernet/USB visible), L298N, power distribution, BNO055 IMU* |
+
 ---
 
 ## Hardware
@@ -119,6 +139,17 @@ starts the full robot stack (10 processes: 9 ROS nodes + camera stream).
 ---
 
 ## Results
+
+**Navigation accuracy (5 runs)** — arrival error 7–12 cm, mean 9.8 ± 1.9 cm
+over 1.4–1.7 m missions; clean-start missions ~3.5 s (24 Nov 2026)
+
+**Demo video evidence** — three end-to-end demos, dual POV (28–29 Nov 2026):
+
+| Test | Dashboard POV | Real-life POV |
+|------|---------------|---------------|
+| Ultrasonic obstacle stop (cardboard box) | [Watch](https://youtu.be/XHkHF5v-2wc) | [Watch](https://youtu.be/-JXfTU7jOtc) |
+| Manual control + plant scan | [Watch](https://youtu.be/tSp8ncJ1XFc) | [Watch](https://youtu.be/VKS7jtWA2Ts) |
+| 1-waypoint autonomous mission + plant scan | [Watch](https://youtu.be/Mr4ZZyHnhVE) | [Watch](https://youtu.be/NUCjJyEKzwE) |
 
 **Navigation verified end-to-end** — single-run mission: turn-to-align
 (139° initial error) → drive 3.19 m → arrival 0.12 m → scan handshake
@@ -230,8 +261,9 @@ python3 ~/ros2_ws/src/robot_control/dashboard/app.py
 | Turn-in-place threshold | 0.8 rad (was 0.5) |
 | Angular gain | 0.5 (was 0.8; underdamped heading control fix, 18 Nov) |
 | Motor PWM floor | 0.30 (was 0.25; compensates worn front brushes, 25 Nov) |
-| Emergency stop | Motor-level cut-off, 10 cm threshold, pause-resume |
-| Ultrasonic filtering | Staggered pings, median-of-3, 5-reading debounce, 2cm glitch filter |
+| Emergency stop | Motor-level cut-off, 30 cm threshold, pause-resume |
+| Emergency stop threshold | 30 cm (2 consecutive close readings to trigger, ~10 clear readings ~1 s to release) |
+| Ultrasonic node CPU | ~31% (rolling-median + 0.02 s echo timeout; was ~82% before 27 Nov fix) |
 | AI trigger (autonomous) | Event-driven on `/waypoint/reached` |
 | AI trigger (manual) | On-demand via `/ai/scan_trigger` (dashboard button) |
 | Scan handshake | `/waypoint/reached` → classify → `/waypoint/scan_done` → resume |
@@ -272,14 +304,16 @@ python3 ~/ros2_ws/src/robot_control/dashboard/app.py
 | AI pipeline fixed end-to-end (double-preprocessing bug) | 14 Nov 2026 |
 | **Navigation verified end-to-end (3.19 m, 0.12 m arrival)** | **18 Nov 2026** |
 | systemd autostart + mDNS + lgpio fix | 20 Nov 2026 |
+| 5-run waypoint accuracy (mean 9.8 ± 1.9 cm) + box test | 24 Nov 2026 |
 | **Final report submitted (all chapters + feedback)** | **25 Nov 2026** |
-| Slides preparation | *Next* |
-| Multi-waypoint mission with plant photos | *Next* |
-| Field-test waypoint accuracy | *Next* |
-| ADS1115 battery monitor | *Next* |
-| **Report due** | 25 Nov 2026 |
-| **Slides due** | 30 Nov 2026 |
+| Motor brush fix (min_pwm 0.30) + camera lag diagnosed | 25 Nov 2026 |
+| Ultrasonic timer fix (82%→31% CPU) + camera 640×480 | 27 Nov 2026 |
+| Demo videos recorded (3 demos × 2 POV) | 28–29 Nov 2026 |
+| **Presentation slides complete** | **30 Nov 2026** |
 | **Viva** | 2 Dec 2026 |
+| Multi-waypoint mission with plant photos | *Future Work* |
+| Field-test waypoint accuracy | *Future Work* |
+| ADS1115 battery monitor | *Future Work* |
 
 ---
 
