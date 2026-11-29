@@ -1,7 +1,7 @@
 # Project Status
 
 **Yvette Lee EnQi (25034155)** — Autonomous Agricultural Robot for Crop Health Monitoring
-Last updated: 25 November 2026 · Viva: 2 December 2026
+Last updated: 30 November 2026 · Viva: 2 December 2026
 
 ---
 
@@ -81,8 +81,11 @@ robot_control/
     Echo GPIO22/27 with voltage dividers). Motor-level cut-off: motor_driver
     zeroes both motors on `/emergency_stop`. Waypoint follower pause-resume:
     freezes on obstacle, auto-resumes when clear. Noise filtering: staggered
-    pings (+20ms), median-of-3 sampling, 5-reading debounce, 2cm glitch filter.
-    Threshold: 10cm (indoor), configurable via `THRESHOLD_CM`.
+    pings (+20ms), median-of-3 sampling, 2cm glitch filter.
+    Threshold: **30 cm** (was 25 cm reported; config updated 27 Nov).
+    Trigger: 2 consecutive close readings; release: ~10 clear readings (~1 s).
+    Timer overrun fixed 27 Nov: rolling-median redesign + 0.02 s echo timeout
+    (~31% CPU, was ~82%).
 16. **QoS fix** — Explicit `QoSProfile(RELIABLE, VOLATILE, KEEP_LAST/10)`
     on `/cmd_vel` publisher (waypoint_follower) and subscriber (motor_driver).
     Fixed silent message dropping due to TRANSIENT_LOCAL / VOLATILE mismatch.
@@ -175,14 +178,24 @@ robot_control/
 40. **Emergency-stop hold re-verified (25 Nov)** — Robot correctly
     refused to drive while ultrasonic saw phantom 4 cm obstacle.
     Hysteresis logic healthy.
+41. **Ultrasonic timer overrun fixed (27 Nov)** — Callback exceeded its
+    0.1 s timer → node never idled, ~82% CPU, stale emergency stops.
+    Rolling-median redesign + 0.02 s echo timeout → ~31% CPU.
+42. **Demo video evidence recorded (28–29 Nov)** — Three demos, dual POV
+    (dashboard + real-life): ultrasonic obstacle stop, manual control +
+    plant scan, 1-waypoint autonomous mission + plant scan. Six YouTube
+    links published.
+43. **Handoff brief compiled (30 Nov)** — Full GitHub documentation brief:
+    project identity, hardware, software architecture, demo videos,
+    debugging history, pending commits, known limitations.
 
 ## What Is Left (Priority Order)
 
 | # | Task | Due |
 |---|------|-----|
-| 1 | Slides preparation — deadline 30 Nov 2026 | Nov |
-| 2 | Viva rehearsal | Dec |
-| 3 | Final demo / viva | **2 Dec 2026** |
+| 1 | Viva rehearsal | Dec |
+| 2 | Final demo / viva | **2 Dec 2026** |
+| 3 | Slides — **COMPLETE** (30 Nov) | — |
 | 4 | Camera lag — **RESOLVED** (proxy auto-reconnect 3 Nov) | — |
 | 5 | AI double-preprocessing — **RESOLVED** (feed [0,255], 14 Nov) | — |
 | 6 | Navigation end-to-end — **VERIFIED** (18 Nov) | — |
@@ -196,7 +209,7 @@ robot_control/
 | Component | Status | Notes |
 |-----------|--------|-------|
 | Raspberry Pi 5 + Ubuntu 24.04 | Working | ROS2 Jazzy, 8 GB RAM |
-| USB Webcam (1080p) | Working | V4L2/UVC, replaces Pi Camera v2 |
+| USB Webcam | Working | V4L2/UVC, 640×480 @ 15 fps MJPEG (reduced from 1080p, 27 Nov) |
 | Dual L298N + 4× TT motors | Working | Breadboard signal sharing |
 | 4× LM393 encoders | Working | GPIO 5/6/13/19, ~90 ticks/m |
 | BNO055 IMU | Working | I2C @0x29, NDOF mode, onboard fusion |
@@ -205,8 +218,8 @@ robot_control/
 | 2× HC-SR04 ultrasonic | Working | Trig 17/23, Echo 22/27, 10cm threshold |
 | 3S LiPo 11.1V 5500mAh | Borrowed | ~3.5 h runtime; return by 4 Dec |
 | HW-688 buck converter | Working | 12V→5V logic power |
-| ADS1115 battery monitor | Pending | When LiPo returns |
-| Front bumper / protective guard | Not built | Optional for outdoor demo |
+| ADS1115 battery monitor | Pending | Postphoned |
+
 
 ## GPIO Pinout (BCM, Final)
 
@@ -314,8 +327,11 @@ robot_control/
     designed:** single capture thread broadcasting to all clients.
     **Pending:** proper install via scp at weekend session.
 21. **ultrasonic_node busy-loop (25 Nov)** — ~80% CPU, no sleep in
-    echo-wait loop. **Fix pending:** add `time.sleep()` to reduce CPU
-    load and missed-edge risk.
+    echo-wait loop. **FIXED (27 Nov):** rolling-median redesign + 0.02 s
+    echo timeout → ~31% CPU.
+22. **IMU I²C dropout (27 Nov)** — BNO055 dies mid-session with
+    `OSError 121`; node does not recover. **Fix pending:** retry/re-init
+    logic in `imu_node.py`.
 
 ## Critical Path
 
@@ -333,7 +349,10 @@ robot_control/
 [COMPLETED] systemd autostart + mDNS + lgpio systemd fix (20 Nov 2026)
 [COMPLETED] Final report submitted (25 Nov 2026) — all chapters + feedback addressed
 [COMPLETED] Motor brush root cause found + min_pwm fix applied (25 Nov 2026)
-[ACTIVE]    Slides preparation (due 30 Nov) → Viva rehearsal
+[COMPLETED] Ultrasonic timer overrun fixed — 82%→31% CPU (27 Nov 2026)
+[COMPLETED] Demo videos recorded + handoff brief compiled (28–30 Nov 2026)
+[COMPLETED] Presentation slides finalised (30 Nov 2026)
+[ACTIVE]    Viva rehearsal
 [UPCOMING]  Viva (2 Dec 2026)
 ```
 
