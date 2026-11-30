@@ -96,7 +96,7 @@ class UltrasonicNode(Node):
             self.open_count += 1
             self.close_count = 0
 
-        if self.close_count >= 3:
+        if self.close_count >= 2:
             self.last_stop = True
         elif self.open_count >= 10:
             self.last_stop = False
