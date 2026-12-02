@@ -35,13 +35,19 @@ Built as a graduation project (completed December 2026).
 
 ## Demo Videos
 
-Three end-to-end demos, each with dual POV (dashboard + real-life):
+End-to-end demos, each with dual POV (dashboard + real-life):
 
 | Test | Dashboard POV | Real-life POV |
 |------|---------------|---------------|
-| Ultrasonic obstacle stop | [Watch](https://youtu.be/XHkHF5v-2wc) | [Watch](https://youtu.be/-JXfTU7jOtc) |
+| Ultrasonic obstacle stop (improved, 1 Dec) | [Watch](https://youtu.be/4btWdkOrOe8) | [Watch](https://youtu.be/GNJMFewPJcA) |
+| Ultrasonic obstacle stop (cardboard box) | [Watch](https://youtu.be/XHkHF5v-2wc) | [Watch](https://youtu.be/-JXfTU7jOtc) |
 | Manual control + plant scan | [Watch](https://youtu.be/tSp8ncJ1XFc) | [Watch](https://youtu.be/VKS7jtWA2Ts) |
 | Autonomous waypoint mission + plant scan | [Watch](https://youtu.be/Mr4ZZyHnhVE) | [Watch](https://youtu.be/NUCjJyEKzwE) |
+
+More footage — [leaf class scanning](https://youtu.be/SkqaUM2IZ9Q) ·
+[manual control](https://youtu.be/nw-MIkIiZFI) ·
+[manual control using dashboard](https://youtu.be/Y43O8ZLnX90) ·
+[dashboard showcase + waypoint demo](https://youtu.be/ORlWATcgQac)
 
 ---
 
